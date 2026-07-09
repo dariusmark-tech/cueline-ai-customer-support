@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Widget Test Page (simulates a client's website)</title>
+<style>
+  body { font-family: -apple-system, Arial, sans-serif; padding: 40px; background: #f5f5f5; }
+  #chat-bubble {
+    position: fixed; bottom: 20px; right: 20px;
+    width: 60px; height: 60px; border-radius: 50%;
+    background: #2563EB; color: white; border: none;
+    font-size: 24px; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  }
+  #chat-window {
+    display: none; position: fixed; bottom: 90px; right: 20px;
+    width: 320px; height: 420px; background: white; border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.15); flex-direction: column; overflow: hidden;
+  }
+  #chat-header { background: #2563EB; color: white; padding: 12px 16px; font-weight: 600; }
+  #chat-messages { flex: 1; padding: 12px; overflow-y: auto; font-size: 14px; }
+  .msg { margin-bottom: 10px; padding: 8px 12px; border-radius: 10px; max-width: 80%; }
+  .msg.user { background: #2563EB; color: white; margin-left: auto; }
+  .msg.bot { background: #f0f0f0; color: #222; }
+  #chat-input-row { display: flex; border-top: 1px solid #eee; }
+  #chat-input { flex: 1; border: none; padding: 10px; font-size: 14px; }
+  #chat-send { border: none; background: #2563EB; color: white; padding: 0 16px; cursor: pointer; }
+</style>
+</head>
+<body>
+  <h1>A Client's Website</h1>
+  <p>This page simulates a business's website with the AI support widget embedded (bottom-right).</p>
+  <p>Edit the <code>WIDGET_KEY</code> and <code>API_URL</code> constants at the bottom of this file to match your local tenant.</p>
+
+  <button id="chat-bubble">💬</button>
+  <div id="chat-window">
+    <div id="chat-header">Chat with us</div>
+    <div id="chat-messages"></div>
+    <div id="chat-input-row">
+      <input id="chat-input" placeholder="Type a message..." />
+      <button id="chat-send">Send</button>
+    </div>
+  </div>
+
+<script>
+  // ---- Configure these two values for your local test ----
+  const API_URL = "http://localhost:8000/chat";
+  const WIDGET_KEY = "PASTE_YOUR_WIDGET_KEY_HERE";
+  // ----------------------------------------------------------
+
+  const sessionId = "widget-session-" + Math.random().toString(36).slice(2);
+  const bubble = document.getElementById("chat-bubble");
+  const win = document.getElementById("chat-window");
+  const messages = document.getElementById("chat-messages");
+  const input = document.getElementById("chat-input");
+  const sendBtn = document.getElementById("chat-send");
+
+  bubble.onclick = () => { win.style.display = win.style.display === "flex" ? "none" : "flex"; };
+
+  function addMessage(text, who) {
+    const div = document.createElement("div");
+    div.className = "msg " + who;
+    div.textContent = text;
+    messages.appendChild(div);
+    messages.scrollTop = messages.scrollHeight;
+  }
+
+  async function sendMessage() {
+    const text = input.value.trim();
+    if (!text) return;
+    addMessage(text, "user");
+    input.value = "";
+
+    try {
+      const res = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ widget_key: WIDGET_KEY, session_id: sessionId, message: text })
+      });
+      const data = await res.json();
+      addMessage(data.reply || "Sorry, something went wrong.", "bot");
+    } catch (err) {
+      addMessage("Could not reach the server. Is the backend running?", "bot");
+    }
+  }
+
+  sendBtn.onclick = sendMessage;
+  input.addEventListener("keydown", (e) => { if (e.key === "Enter") sendMessage(); });
+</script>
+</body>
+</html>

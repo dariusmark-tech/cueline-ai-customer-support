@@ -1,0 +1,10 @@
+fastapi
+uvicorn[standard]
+python-dotenv
+pydantic-settings
+sqlalchemy
+python-multipart
+pymupdf
+python-docx
+numpy
+openai
