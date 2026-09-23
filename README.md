@@ -6,21 +6,21 @@ Instead of relying on generic AI knowledge, Cueline retrieves information direct
 
 ---
 
-## 🚀 Why Cueline?
+## Why Cueline?
 
 Most businesses lose customers because support isn't available when customers need help.
 
 Cueline solves that by providing:
 
-✅ Instant AI support 24/7
+Instant AI support 24/7
 
-✅ Answers grounded in your own documentation
+Answers grounded in your own documentation
 
-✅ Multi-tenant architecture
+Multi-tenant architecture
 
-✅ Easy website embedding
+Easy website embedding
 
-✅ Human handoff when AI doesn't know the answer
+Human handoff when AI doesn't know the answer
 
 ---
 
